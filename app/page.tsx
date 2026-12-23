@@ -85,7 +85,7 @@ export default function Home() {
         {/* ---------- main ---------- */}
         <main className={styles.main}>
           <form onSubmit={ask}>
-            <table className={styles.table}>
+            <table className={`${styles.table} ${styles.formTable}`}>
               <tbody>
                 <tr>
                   <th className={styles.labelCell}>Consulta</th>
