@@ -32,7 +32,7 @@ export const VOTE_LABELS: Record<VoteValue, string> = {
 export type StreamEvent =
   | { type: 'vote'; vote: Vote }
   | { type: 'error'; member: MemberId }
-  | { type: 'refused'; message: string };
+  | { type: 'refused' };
 
 export function verdict(votes: Vote[]) {
   const yes = votes.filter((v) => v.vote === 'yes').length;

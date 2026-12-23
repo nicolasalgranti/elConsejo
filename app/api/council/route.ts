@@ -1,5 +1,5 @@
 import { askMember } from '@/lib/council';
-import { screenQuestion } from '@/lib/gate';
+import { isYesNoQuestion } from '@/lib/gate';
 import { COUNCIL } from '@/lib/personas';
 import type { StreamEvent } from '@/lib/members';
 
@@ -18,13 +18,13 @@ export async function POST(req: Request) {
       const send = (event: StreamEvent) =>
         controller.enqueue(encoder.encode(JSON.stringify(event) + '\n'));
 
-      // Questions that aren't yes/no get one refusal from the whole council.
-      const screen = await screenQuestion(question.trim()).catch((err) => {
+      // Questions that aren't yes/no get no verdict.
+      const valid = await isYesNoQuestion(question.trim()).catch((err) => {
         console.error('screen failed', err);
-        return { ok: true } as const;
+        return true;
       });
-      if (!screen.ok) {
-        send({ type: 'refused', message: screen.message });
+      if (!valid) {
+        send({ type: 'refused' });
         controller.close();
         return;
       }

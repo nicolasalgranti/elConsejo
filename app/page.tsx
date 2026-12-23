@@ -16,7 +16,7 @@ export default function Home() {
   const [seats, setSeats] = useState(() => emptySeats('idle'));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [refusal, setRefusal] = useState('');
+  const [refused, setRefused] = useState(false);
   const nextRevealAt = useRef(0);
 
   // Queue reveals so votes land one by one, even if several arrive at once.
@@ -34,7 +34,7 @@ export default function Home() {
 
     setAsked(q);
     setError('');
-    setRefusal('');
+    setRefused(false);
     setSeats(emptySeats('thinking'));
     setLoading(true);
     nextRevealAt.current = Date.now() + 500;
@@ -59,7 +59,7 @@ export default function Home() {
         for (const line of lines) {
           if (!line.trim()) continue;
           const event = JSON.parse(line) as StreamEvent;
-          if (event.type === 'refused') setRefusal(event.message);
+          if (event.type === 'refused') setRefused(true);
           else if (event.type === 'vote') reveal(event.vote.member, { status: 'done', vote: event.vote });
           else reveal(event.member, { status: 'failed' });
         }
@@ -126,10 +126,12 @@ export default function Home() {
                   <tr>
                     <th className={styles.labelCell}>Resultado</th>
                     <td className={styles.resultCell}>
-                      {refusal ? (
+                      {refused ? (
                         <>
                           <span className={`${styles.resultBig} ${styles.refused}`}>SIN DICTAMEN</span>
-                          <span className={styles.resultNote}>{refusal}</span>
+                          <span className={styles.resultNote}>
+                            Pregunta inválida: el consejo solo responde preguntas de sí o no.
+                          </span>
                         </>
                       ) : finished && votes.length > 0 ? (
                         <>
@@ -151,7 +153,7 @@ export default function Home() {
                 </tbody>
               </table>
 
-              {!refusal && (
+              {!refused && (
                 <>
                   {/* ---------- 2. votes ---------- */}
                   <table className={`${styles.table} ${styles.grid}`}>
