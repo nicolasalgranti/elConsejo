@@ -100,8 +100,7 @@
 .yes { color: #0033aa; }
 .no { color: #cc0000; }
 .tie { color: #666; }
-.refused,
-.refuse { color: #666; }
+.refused { color: #666; }
 
 .pending { color: #888; }
 .hint { margin: 4px 0 0; font-size: 11px; color: #666; }

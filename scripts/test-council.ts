@@ -33,7 +33,7 @@ async function main() {
     const v = verdict(votes);
     if (v.yes === votes.length || v.no === votes.length) unanimous++;
 
-    console.log(`\n=== ${q}  →  ${v.result.toUpperCase()} (${v.yes}-${v.no}${v.refused ? `, ${v.refused} se niega${v.refused > 1 ? 'n' : ''}` : ''})`);
+    console.log(`\n=== ${q}  →  ${v.result.toUpperCase()} (${v.yes}-${v.no})`);
     for (const vote of votes) {
       yesCount[vote.member] = (yesCount[vote.member] ?? 0) + (vote.vote === 'yes' ? 1 : 0);
       console.log(`  ${vote.member.padEnd(10)} ${vote.vote.toUpperCase().padEnd(8)} ${vote.reason}`);

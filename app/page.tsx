@@ -16,6 +16,7 @@ export default function Home() {
   const [seats, setSeats] = useState(() => emptySeats('idle'));
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [refusal, setRefusal] = useState('');
   const nextRevealAt = useRef(0);
 
   // Queue reveals so votes land one by one, even if several arrive at once.
@@ -33,6 +34,7 @@ export default function Home() {
 
     setAsked(q);
     setError('');
+    setRefusal('');
     setSeats(emptySeats('thinking'));
     setLoading(true);
     nextRevealAt.current = Date.now() + 500;
@@ -57,7 +59,8 @@ export default function Home() {
         for (const line of lines) {
           if (!line.trim()) continue;
           const event = JSON.parse(line) as StreamEvent;
-          if (event.type === 'vote') reveal(event.vote.member, { status: 'done', vote: event.vote });
+          if (event.type === 'refused') setRefusal(event.message);
+          else if (event.type === 'vote') reveal(event.vote.member, { status: 'done', vote: event.vote });
           else reveal(event.member, { status: 'failed' });
         }
       }
@@ -123,27 +126,19 @@ export default function Home() {
                   <tr>
                     <th className={styles.labelCell}>Resultado</th>
                     <td className={styles.resultCell}>
-                      {finished && votes.length > 0 ? (
+                      {refusal ? (
+                        <>
+                          <span className={`${styles.resultBig} ${styles.refused}`}>SIN DICTAMEN</span>
+                          <span className={styles.resultNote}>{refusal}</span>
+                        </>
+                      ) : finished && votes.length > 0 ? (
                         <>
                           <span className={`${styles.resultBig} ${styles[v.result]}`}>
-                            {v.result === 'yes'
-                              ? 'SÍ'
-                              : v.result === 'no'
-                                ? 'NO'
-                                : v.result === 'tie'
-                                  ? 'EMPATE'
-                                  : 'SIN DICTAMEN'}
+                            {v.result === 'yes' ? 'SÍ' : v.result === 'no' ? 'NO' : 'EMPATE'}
                           </span>
                           <span className={styles.resultNote}>
-                            {v.result === 'refused' ? (
-                              'El consejo solo responde preguntas de sí o no. Reformulá tu consulta.'
-                            ) : (
-                              <>
-                                {v.yes} a favor / {v.no} en contra
-                                {v.refused > 0 && ` / ${v.refused} se niega${v.refused > 1 ? 'n' : ''}`}
-                                {v.result === 'tie' && ' — la decisión queda a su criterio'}
-                              </>
-                            )}
+                            {v.yes} a favor / {v.no} en contra
+                            {v.result === 'tie' && ' — la decisión queda a su criterio'}
                           </span>
                         </>
                       ) : (
@@ -156,57 +151,61 @@ export default function Home() {
                 </tbody>
               </table>
 
-              {/* ---------- 2. votes ---------- */}
-              <table className={`${styles.table} ${styles.grid}`}>
-                <thead>
-                  <tr>
-                    <th>N°</th>
-                    <th>Miembro</th>
-                    <th>Voto</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {MEMBERS.map((m, i) => {
-                    const seat = seats[m.id];
-                    return (
-                      <tr key={m.id}>
-                        <td className={styles.center}>{String(i + 1).padStart(3, '0')}</td>
-                        <td>{m.name}</td>
-                        <td className={styles.center}>
-                          {seat.vote ? (
-                            <strong className={styles[seat.vote.vote]}>{VOTE_LABELS[seat.vote.vote]}</strong>
-                          ) : seat.status === 'failed' ? (
-                            <span className={styles.pending}>Sin respuesta</span>
-                          ) : (
-                            <span className={styles.pending}>Procesando…</span>
-                          )}
-                        </td>
+              {!refusal && (
+                <>
+                  {/* ---------- 2. votes ---------- */}
+                  <table className={`${styles.table} ${styles.grid}`}>
+                    <thead>
+                      <tr>
+                        <th>N°</th>
+                        <th>Miembro</th>
+                        <th>Voto</th>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                    </thead>
+                    <tbody>
+                      {MEMBERS.map((m, i) => {
+                        const seat = seats[m.id];
+                        return (
+                          <tr key={m.id}>
+                            <td className={styles.center}>{String(i + 1).padStart(3, '0')}</td>
+                            <td>{m.name}</td>
+                            <td className={styles.center}>
+                              {seat.vote ? (
+                                <strong className={styles[seat.vote.vote]}>{VOTE_LABELS[seat.vote.vote]}</strong>
+                              ) : seat.status === 'failed' ? (
+                                <span className={styles.pending}>Sin respuesta</span>
+                              ) : (
+                                <span className={styles.pending}>Procesando…</span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
 
-              {/* ---------- 3. reasoning ---------- */}
-              <table className={`${styles.table} ${styles.grid}`}>
-                <thead>
-                  <tr>
-                    <th className={styles.memberCol}>Miembro</th>
-                    <th>Fundamento del voto</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {MEMBERS.map((m) => {
-                    const seat = seats[m.id];
-                    return (
-                      <tr key={m.id}>
-                        <td className={styles.memberCol}>{m.name}</td>
-                        <td>{seat.vote ? seat.vote.reason : <span className={styles.pending}>—</span>}</td>
+                  {/* ---------- 3. reasoning ---------- */}
+                  <table className={`${styles.table} ${styles.grid}`}>
+                    <thead>
+                      <tr>
+                        <th className={styles.memberCol}>Miembro</th>
+                        <th>Fundamento del voto</th>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                    </thead>
+                    <tbody>
+                      {MEMBERS.map((m) => {
+                        const seat = seats[m.id];
+                        return (
+                          <tr key={m.id}>
+                            <td className={styles.memberCol}>{m.name}</td>
+                            <td>{seat.vote ? seat.vote.reason : <span className={styles.pending}>—</span>}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </>
+              )}
             </>
           )}
         </main>
