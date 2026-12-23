@@ -1,8 +1,10 @@
+import { after } from 'next/server';
 import { askMember } from '@/lib/council';
 import { isYesNoQuestion } from '@/lib/gate';
 import { checkRateLimit } from '@/lib/ratelimit';
+import { saveConsulta } from '@/lib/store';
 import { COUNCIL } from '@/lib/personas';
-import type { StreamEvent } from '@/lib/members';
+import type { StreamEvent, Vote } from '@/lib/members';
 
 export const runtime = 'nodejs';
 
@@ -16,6 +18,15 @@ export async function POST(req: Request) {
   const limited = await checkRateLimit(req);
   if (limited) return Response.json({ error: limited }, { status: 429 });
 
+  const q = question.trim();
+  // Resolves when the council is done, so the question can be saved after the response.
+  let done!: (result: { valid: boolean; votes: Vote[] }) => void;
+  const finished = new Promise<{ valid: boolean; votes: Vote[] }>((resolve) => (done = resolve));
+  after(async () => {
+    const { valid, votes } = await finished;
+    await saveConsulta(q, valid, votes);
+  });
+
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
@@ -23,20 +34,24 @@ export async function POST(req: Request) {
         controller.enqueue(encoder.encode(JSON.stringify(event) + '\n'));
 
       // Questions that aren't yes/no get no verdict.
-      const valid = await isYesNoQuestion(question.trim()).catch((err) => {
+      const valid = await isYesNoQuestion(q).catch((err) => {
         console.error('screen failed', err);
         return true;
       });
       if (!valid) {
         send({ type: 'refused' });
         controller.close();
+        done({ valid: false, votes: [] });
         return;
       }
 
+      const votes: Vote[] = [];
       await Promise.all(
         COUNCIL.map(async (persona) => {
           try {
-            send({ type: 'vote', vote: await askMember(persona, question.trim()) });
+            const vote = await askMember(persona, q);
+            votes.push(vote);
+            send({ type: 'vote', vote });
           } catch (err) {
             console.error(`${persona.id} failed`, err);
             send({ type: 'error', member: persona.id });
@@ -44,6 +59,7 @@ export async function POST(req: Request) {
         }),
       );
       controller.close();
+      done({ valid: true, votes });
     },
   });
 
