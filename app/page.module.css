@@ -21,7 +21,7 @@
   background: linear-gradient(#2b2b8c, #1a1a66);
   color: #fff;
 }
-.logo { font-family: Arial, sans-serif; font-weight: bold; font-size: 14px; letter-spacing: 1px; }
+.logo { margin: 0; font-family: Arial, sans-serif; font-weight: bold; font-size: 14px; letter-spacing: 1px; }
 
 .body { display: flex; flex: 1; }
 
@@ -96,6 +96,8 @@
 .yes { color: #0033aa; }
 .no { color: #cc0000; }
 .tie { color: #666; }
+.refused,
+.refuse { color: #666; }
 
 .pending { color: #888; }
 .hint { margin: 4px 0 0; font-size: 11px; color: #666; }

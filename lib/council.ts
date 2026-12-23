@@ -6,7 +6,7 @@ const client = new Anthropic(); // reads ANTHROPIC_API_KEY
 const MODEL = 'claude-haiku-5-5';
 
 export async function askMember(persona: Persona, question: string): Promise<Vote> {
-  const voteOptions: VoteValue[] = ['yes', 'no'];
+  const voteOptions: VoteValue[] = ['yes', 'no', 'refuse'];
 
   const res = await client.messages.create({
     model: MODEL,

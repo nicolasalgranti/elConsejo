@@ -78,7 +78,7 @@ export default function Home() {
   return (
     <div className={styles.page}>
       <header className={styles.topbar}>
-        <span className={styles.logo}>EL CONSEJO</span>
+        <h1 className={styles.logo}>EL CONSEJO</h1>
       </header>
 
       <div className={styles.body}>
@@ -126,11 +126,24 @@ export default function Home() {
                       {finished && votes.length > 0 ? (
                         <>
                           <span className={`${styles.resultBig} ${styles[v.result]}`}>
-                            {v.result === 'yes' ? 'SÍ' : v.result === 'no' ? 'NO' : 'EMPATE'}
+                            {v.result === 'yes'
+                              ? 'SÍ'
+                              : v.result === 'no'
+                                ? 'NO'
+                                : v.result === 'tie'
+                                  ? 'EMPATE'
+                                  : 'SIN DICTAMEN'}
                           </span>
                           <span className={styles.resultNote}>
-                            {v.yes} a favor / {v.no} en contra
-                            {v.result === 'tie' && ' — la decisión queda a su criterio'}
+                            {v.result === 'refused' ? (
+                              'El consejo solo responde preguntas de sí o no. Reformulá tu consulta.'
+                            ) : (
+                              <>
+                                {v.yes} a favor / {v.no} en contra
+                                {v.refused > 0 && ` / ${v.refused} se niega${v.refused > 1 ? 'n' : ''}`}
+                                {v.result === 'tie' && ' — la decisión queda a su criterio'}
+                              </>
+                            )}
                           </span>
                         </>
                       ) : (
