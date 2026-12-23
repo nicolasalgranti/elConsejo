@@ -1,6 +1,10 @@
 import type { Metadata } from 'next';
+import { GoogleAnalytics } from '@next/third-parties/google';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from '@/lib/site';
 import './globals.css';
+
+// Google Analytics turns on only when this is set (in Vercel: Settings → Environment Variables).
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 const title = `${SITE_NAME}: ${SITE_TAGLINE}`;
 
@@ -42,6 +46,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {children}
       </body>
+      {GA_ID && <GoogleAnalytics gaId={GA_ID} />}
     </html>
   );
 }
