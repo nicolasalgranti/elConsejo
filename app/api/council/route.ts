@@ -1,5 +1,6 @@
 import { askMember } from '@/lib/council';
 import { isYesNoQuestion } from '@/lib/gate';
+import { checkRateLimit } from '@/lib/ratelimit';
 import { COUNCIL } from '@/lib/personas';
 import type { StreamEvent } from '@/lib/members';
 
@@ -11,6 +12,9 @@ export async function POST(req: Request) {
   if (typeof question !== 'string' || !question.trim() || question.length > 300) {
     return Response.json({ error: 'Escribí una pregunta (máximo 300 caracteres).' }, { status: 400 });
   }
+
+  const limited = await checkRateLimit(req);
+  if (limited) return Response.json({ error: limited }, { status: 429 });
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
