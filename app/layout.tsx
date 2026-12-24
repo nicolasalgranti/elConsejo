@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     locale: 'es_AR',
   },
-  twitter: { card: 'summary', title, description: SITE_DESCRIPTION },
+  twitter: { card: 'summary_large_image', title, description: SITE_DESCRIPTION },
   robots: { index: true, follow: true },
 };
 
